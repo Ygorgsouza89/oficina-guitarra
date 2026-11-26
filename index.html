@@ -39,8 +39,12 @@ a{color:var(--brass)}
 const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const OPEN=[64,59,55,50,45,40];
 const IV=['T','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const MODS=['Fundamentos','Escalas e Improvisação','Harmonia Funcional','Técnicas Avançadas'];
+const MODS=['Fundamentos','Escalas e Improvisação','Harmonia Funcional','Técnicas Avançadas','Leitura de Partitura'];
 const MAJ=[0,2,4,5,7,9,11],PM=[0,3,5,7,10];
+/* geradores de tablatura: seq([[corda,casa],...]) corda 0=E grave ... 5=e aguda; asc(pares por corda); ch(casas das 6 cordas, null=x) */
+const seq=L=>['e','B','G','D','A','E'].map((n,j)=>n+'|'+L.map(([s,f])=>s===5-j?String(f).padEnd(3,'-'):'---').join('')+'|').join('\n');
+const asc=r=>seq(r.flatMap((p,s)=>p.map(f=>[s,f])));
+const ch=a=>['e','B','G','D','A','E'].map((n,j)=>{const v=a[5-j];return n+'|-'+(v==null?'x':String(v)).padEnd(2,'-')+'-|'}).join('\n');
 const LS=[
 {id:'l1',m:0,t:'Notas no braço e afinação',
  th:['A afinação padrão, da corda mais grossa à mais fina, é E A D G B E. Cada casa sobe um semitom.','Entre E–F e B–C não existe sustenido: são semitons naturais. Decorar as notas da 6ª e da 5ª corda já abre o braço inteiro.','O diagrama mostra as notas naturais (escala de Dó maior). Clique em qualquer casa para ouvir.'],
@@ -125,8 +129,91 @@ const LS=[
  fb:['A',[0,3,4,5,7,10]],q:['bend guitarra meio tom um tom afinação','vibrato guitarra técnica rock blues'],
  tab:`e|----------------|----------------|\nB|----------------|----------------|\nG|5b6---5b6r5-----|7b9~~~~--7b9r7--|\nD|----------------|----------------|\nA|----------------|----------------|\nE|----------------|----------------|`,
  tips:['Apoie 2 ou 3 dedos na mesma corda, assim eles dão força ao bend e evitam que a corda escape.','Use o pulso para empurrar a corda, e não só o dedo. Confira a afinação do bend com a nota da casa alvo (casa 6 para o meio tom, casa 9 para o um tom).','No vibrato, mantenha o movimento regular e comece devagar. Só aumente a velocidade quando a afinação ficar estável.'],
- ex:[{id:'e27',n:'Bend de meio tom 5b6 e retorno, na 3ª corda (compasso 1)',bpm:60},{id:'e28',n:'Bend de um tom 7b9 com vibrato e retorno (compasso 2)',bpm:70}]}
+ ex:[{id:'e27',n:'Bend de meio tom 5b6 e retorno, na 3ª corda (compasso 1)',bpm:60},{id:'e28',n:'Bend de um tom 7b9 com vibrato e retorno (compasso 2)',bpm:70}]},
+/* ===== Módulo 4: Leitura de Partitura. Campo videos: [{title,kind:'ia'|'aula'|'busca',urlOrQuery,note}] — urlOrQuery aceita link/ID do YouTube ou arquivo .mp4/.webm ===== */
+{id:'l15',m:4,t:'Clave de Sol, pauta e notas na guitarra',
+ th:['A pauta tem 5 linhas e 4 espaços, contados de baixo para cima. A Clave de Sol marca a nota Sol na 2ª linha. As linhas, de baixo para cima, são Mi, Sol, Si, Ré e Fá; os espaços são Fá, Lá, Dó e Mi.','A guitarra é escrita uma oitava acima do som real: a nota escrita Mi 4 (1ª linha) soa Mi 3, e a corda Mi grave solta é escrita abaixo da pauta, com linha suplementar, e soa duas oitavas abaixo do Mi 4.','Toque as 8 notas da partitura e compare com o braço: o Mi da 1ª linha fica na casa 2 da corda Ré.'],
+ fb:['C',MAJ,[0,4]],q:['clave de sol pauta notas violão do zero','como ler partitura de guitarra iniciante'],
+ tab:seq([[2,2],[3,0],[4,0],[4,3],[2,3],[3,2],[4,1],[5,0]]),
+ tips:['Decore as linhas (Mi Sol Si Ré Fá) e os espaços (Fá Lá Dó Mi) com uma frase.','Diga o nome da nota antes de tocar.'],
+ st:[{c:'Linhas e depois espaços (4/4)',ts:'4/4',bars:[['E4:q','G4:q','B4:q','D5:q'],['F4:q','A4:q','C5:q','E5:q']]}],
+ videos:[{title:'Seu vídeo aqui (IA ou aula gravada)',kind:'aula',urlOrQuery:'',note:'Cole um ID do YouTube ou um link .mp4 neste campo.'}],
+ ex:[{id:'e57',n:'Nomear linhas e espaços com uma nota por batida',bpm:50},{id:'e58',n:'Tocar as 8 notas da pauta em semínimas',bpm:60},{id:'e59',n:'Mesmas notas saltando de duas em duas',bpm:60}]},
+{id:'l16',m:4,t:'Figuras rítmicas, pausas e compassos',
+ th:['Cada figura dura uma fração do tempo: semibreve (4 tempos), mínima (2), semínima (1), colcheia (1/2) e semicolcheia (1/4). Cada figura tem uma pausa equivalente, que marca o silêncio da mesma duração.','O compasso agrupa os tempos: o número de cima diz quantos tempos há, e o de baixo diz qual figura vale um tempo (4 = semínima). Em 4/4 são 4 tempos, em 3/4 são 3 (valsa) e em 2/4 são 2 (marcha).','Os exemplos usam a mesma nota em ritmos diferentes. Use o botão Ouvir e conte em voz alta com o metrônomo.'],
+ fb:['G',[0],[0,3]],q:['figuras rítmicas semínima colcheia pausas','compasso 4/4 3/4 2/4 explicação'],
+ tab:'  1  &  2  &  3  &  4  &\n'+seq(Array(8).fill([3,0])),
+ tips:['Bata o pé nos tempos e conte em voz alta (1 e 2 e).','Toque na corda Sol solta para focar só no ritmo.'],
+ st:[{c:'4/4',ts:'4/4',bars:[['G4:w'],['G4:h','G4:h'],['G4:q','G4:q','G4:e','G4:e','G4:q'],['G4:e','G4:e','G4:e','G4:e','G4:q','R:q'],['G4:s','G4:s','G4:s','G4:s','G4:q','G4:h']]},{c:'3/4',ts:'3/4',bars:[['G4:h','G4:q'],['G4:q','G4:q','R:q']]},{c:'2/4',ts:'2/4',bars:[['G4:q','G4:q'],['G4:e','G4:e','G4:q']]}],
+ videos:[],
+ ex:[{id:'e60',n:'Bater semínimas e colcheias na corda Sol solta',bpm:60},{id:'e61',n:'Ler os compassos 4/4 e bater o ritmo com palmas',bpm:60},{id:'e62',n:'Mesmo ritmo em 3/4 e 2/4 na corda Si solta',bpm:70}]},
+{id:'l17',m:4,t:'Leitura na 1ª posição: partitura, tablatura e braço',
+ th:['A 1ª posição cobre as casas 0 a 4, com um dedo por casa. Nas cordas agudas, as notas escritas são: Si (corda Si solta), Dó (casa 1), Ré (casa 3), Mi (corda Mi aguda solta), Fá (casa 1) e Sol (casa 3).','A partitura diz qual nota e quanto dura; a tablatura diz onde tocar. Lendo as duas juntas, a nota da pauta fica ligada à casa do braço.','O diagrama mostra as notas naturais nas casas 0 a 4. Compare cada nota da pauta com o número na tablatura.'],
+ fb:['C',MAJ,[0,4]],q:['leitura partitura primeira posição violão','partitura e tablatura juntas guitarra'],
+ tab:seq([[3,0],[3,2],[4,0],[4,1],[4,3],[5,0],[4,3],[4,1]]),
+ tips:['Leia a nota na pauta, procure a casa no braço e só depois toque.','Mantenha a mão esquerda parada na posição, um dedo por casa.'],
+ st:[{c:'Melodia em Dó maior (4/4)',ts:'4/4',bars:[['G4:q','A4:q','B4:q','C5:q'],['D5:q','E5:q','D5:q','C5:q']]}],
+ videos:[],
+ ex:[{id:'e63',n:'Ler a melodia da partitura e tocar na 1ª posição',bpm:60},{id:'e64',n:'Ler com a tablatura coberta e conferir depois',bpm:60},{id:'e65',n:'Mesma melodia em colcheias',bpm:70}]},
+{id:'l18',m:4,t:'Leitura melódica e rítmica combinadas',
+ th:['Ler música é combinar altura e duração. Primeiro identifique o compasso, depois bata o ritmo em palmas e só então toque as notas. Essa ordem evita erros e acelera o progresso.','Esta aula usa um trecho simplificado de Ode à Alegria, de Beethoven, em Dó maior. Toque devagar e mantenha a pulsação.','Se errar, volte para o início do compasso, e não para o início da música.'],
+ fb:['C',MAJ,[0,4]],q:['ode à alegria violão partitura','leitura à primeira vista guitarra'],
+ tab:seq([[2,2],[2,2],[2,3],[3,0],[3,0],[2,3],[2,2],[2,0],[1,3],[1,3],[2,0],[2,2],[2,2],[2,0]]),
+ tips:['Leia o compasso inteiro antes de tocar.','Use o metrônomo bem devagar e só aumente quando estiver limpo.'],
+ st:[{c:'Ode à Alegria, trecho simplificado (4/4)',ts:'4/4',bars:[['E4:q','E4:q','F4:q','G4:q'],['G4:q','F4:q','E4:q','D4:q'],['C4:q','C4:q','D4:q','E4:q'],['E4:h','D4:h']]}],
+ videos:[],
+ ex:[{id:'e66',n:'Tocar a melodia devagar, nota por nota',bpm:50},{id:'e67',n:'Tocar com metrônomo mantendo o ritmo escrito',bpm:70},{id:'e68',n:'Ler à primeira vista um trecho novo da pauta',bpm:60}]}
 ];
+
+/* ===== shapes por aula, exercícios extras, partitura e vídeos ===== */
+const L_=id=>LS.find(l=>l.id===id);
+L_('l3').sh=[{n:'Posição 1',w:[5,8],tab:asc([[5,8],[5,7],[5,7],[5,7],[5,8],[5,8]])},{n:'Posição 2',w:[7,10],tab:asc([[8,10],[7,10],[7,10],[7,9],[8,10],[8,10]])},{n:'Posição 3',w:[9,13],tab:asc([[10,12],[10,12],[10,12],[9,12],[10,13],[10,12]])},{n:'Posição 4',w:[12,15],tab:asc([[12,15],[12,15],[12,14],[12,14],[13,15],[12,15]])},{n:'Posição 5 (oitava grave)',w:[2,5],tab:asc([[3,5],[3,5],[2,5],[2,5],[3,5],[3,5]])}];
+L_('l4').sh=[{n:'Posição 1',w:[2,5]},{n:'Posição 2',w:[4,8]},{n:'Posição 3',w:[7,10]},{n:'Posição 4',w:[9,13]},{n:'Posição 5',w:[12,15]}];
+L_('l9').sh=[{n:'Forma de C',w:[0,3],tab:ch([null,3,2,0,1,0])},{n:'Forma de A',w:[3,5],tab:ch([null,3,5,5,5,3])},{n:'Forma de G',w:[5,8],tab:ch([8,7,5,5,5,8])},{n:'Forma de E',w:[7,10],tab:ch([8,10,10,9,8,8])},{n:'Forma de D',w:[10,13],tab:ch([null,null,10,12,13,12])}];
+L_('l11').sh=[{n:'G Jônio',fb:['G',MAJ],w:[1,5],tab:seq([[0,3],[0,5],[1,2],[1,3],[1,5],[2,2],[2,4],[2,5]])},{n:'G Dórico',fb:['G',[0,2,3,5,7,9,10]],w:[1,5],tab:seq([[0,3],[0,5],[1,1],[1,3],[1,5],[2,2],[2,3],[2,5]])},{n:'G Mixolídio',fb:['G',[0,2,4,5,7,9,10]],w:[1,5],tab:seq([[0,3],[0,5],[1,2],[1,3],[1,5],[2,2],[2,3],[2,5]])}];
+const EXTRA={l1:[['e29','Cromática na 5ª corda (casas 1 a 9)',60],['e30','Naturais saltando entre a 6ª e a 5ª corda',55]],l2:[['e31','Arpejo de C começando na 5ª corda e voltando',75],['e32','Tríades C, F e G em arpejo',70]],l3:[['e33','Pentatônica em tercinas',80],['e34','Posições 1 e 2 conectadas',75]],l4:[['e35','Dó maior em duas oitavas',75],['e36','Sol maior em intervalos de terça',70]],l5:[['e37','Progressão I, IV e V em Dó com batida',80],['e38','Trocas de acorde sem pausa (C G Am F)',90]],l6:[['e39','Arpejo Cmaj7 em colcheias',80],['e40','Dm7 e G7 em arpejo (ii e V)',70]],l7:[['e41','Alternada em colcheias nas 4 cordas graves',100],['e42','Alternada em tercinas na pentatônica',90]],l8:[['e43','Trinado com os dedos 1-3 e 2-4',90],['e44','Frases em legato na pentatônica de Mi',110]],l9:[['e45','CAGED: troque de forma sem cortar o som',60],['e46','Acorde de C nas 5 formas com batida',70]],l10:[['e47','Tríades em D-G-B, inversões de G e C',70],['e48','G, Em, C, D em arpejo cíclico',75]],l11:[['e49','Dórico de G sobre loop de Am7',65],['e50','Os 3 modos de G em sequência, mesmos dedos',75]],l12:[['e51','Economia de palhetada em 3 notas por corda',85],['e52','Sincronia: alternada em cordas saltadas',80]],l13:[['e53','Hammer-on sequenciado 5h6h7h8',80],['e54','Pull-off descendente 8p7p6p5',80]],l14:[['e55','Bend de meio tom com sustentação',65],['e56','Bend de um tom em frase de 4 notas',70]]};
+LS.forEach(l=>(EXTRA[l.id]||[]).forEach(([id,n,bpm])=>l.ex.push({id,n,bpm})));
+
+const shI=l=>(S.sh&&S.sh[l.id])||0;
+function setSh(i){S.sh=S.sh||{};S.sh[S.cur]=i;render()}
+function curSh(l){return l.sh&&l.sh[shI(l)]}
+function fbL(l){const s=curSh(l),f=(s&&s.fb)||l.fb;return fb(f[0],f[1],(s&&s.w)||f[2])}
+function shapeBar(l){return l.sh?`<div class='flex flex-wrap gap-2 mb-2'>${l.sh.map((s,i)=>`<button class='btn ${i==shI(l)?'on':''}' onclick='setSh(${i})'>${s.n}</button>`).join('')}</div>`:''}
+function shapeTab(l){const s=curSh(l);return s&&s.tab?`<p class='text-sm mt-3 mb-1' style='color:var(--mut)'>Tablatura: ${s.n}</p><pre>${s.tab}</pre>`:''}
+
+const STP=[0,2,4,5,7,9,11],DUR={w:4,h:2,q:1,e:.5,s:.25};
+function pn(t){const p=t.split(':'),k=p[1],d=DUR[k],m=/^([A-G])([#b]?)([0-9])$/.exec(p[0]);if(!m)return{r:1,k,d};const i='CDEFGAB'.indexOf(m[1]),o=+m[3];return{k,d,a:m[2],dia:o*7+i-30,mi:STP[i]+(m[2]=='#'?1:m[2]=='b'?-1:0)+(o+1)*12}}
+function stf(st){const Y=d=>82-d*4,C='#e9dcc0';let x=72,b='';
+ st.bars.forEach(bar=>{bar.forEach(t=>{const n=pn(t),c=x+8;
+  if(n.r){const k=n.k;
+   if(k=='w')b+=`<rect x='${c-6}' y='58' width='12' height='4' fill='${C}'/>`;
+   else if(k=='h')b+=`<rect x='${c-6}' y='62' width='12' height='4' fill='${C}'/>`;
+   else if(k=='q')b+=`<path d='M${c-2} 56l5 7l-5 6l5 7' stroke='${C}' stroke-width='2.4' fill='none'/>`;
+   else for(let j=0;j<(k=='s'?2:1);j++)b+=`<circle cx='${c-2}' cy='${62+j*8}' r='2.5' fill='${C}'/><path d='M${c+4} ${60+j*8}l-6 14' stroke='${C}' stroke-width='1.6'/>`;
+  }else{const y=Y(n.dia),hol=n.k=='w'||n.k=='h';
+   for(let d=-2;d>=n.dia;d-=2)b+=`<line x1='${c-10}' x2='${c+10}' y1='${Y(d)}' y2='${Y(d)}' stroke='${C}'/>`;
+   b+=`<ellipse cx='${c}' cy='${y}' rx='6' ry='4.4' transform='rotate(-20 ${c} ${y})' fill='${hol?'none':C}' stroke='${C}' stroke-width='1.6'/>`;
+   if(n.a)b+=`<text x='${c-17}' y='${y+4}' font-size='13' fill='${C}'>${n.a=='#'?'♯':'♭'}</text>`;
+   if(n.k!='w'){const up=n.dia<4,sx=up?c+5.5:c-5.5,ey=up?y-28:y+28;
+    b+=`<line x1='${sx}' x2='${sx}' y1='${y}' y2='${ey}' stroke='${C}' stroke-width='1.4'/>`;
+    for(let j=0;j<(n.k=='e'?1:n.k=='s'?2:0);j++){const f=up?j*6:-j*6;b+=`<path d='M${sx} ${ey+f}q8 ${up?6:-6} 5 ${up?14:-14}' stroke='${C}' fill='none' stroke-width='1.6'/>`}}}
+  x+=14+n.d*18});x+=6;b+=`<line x1='${x}' x2='${x}' y1='50' y2='82' stroke='${C}'/>`;x+=12});
+ let ln='';for(let j=0;j<5;j++)ln+=`<line x1='4' x2='${x-6}' y1='${50+j*8}' y2='${50+j*8}' stroke='#6b5f50'/>`;
+ const ts=st.ts.split('/');
+ return `<svg width='${x}' height='130' viewBox='0 0 ${x} 130' role='img' aria-label='Partitura'>${ln}<text x='6' y='88' font-size='58' fill='${C}' font-family='Noto Music,Segoe UI Symbol,Apple Symbols,serif'>𝄞</text><text x='50' y='66' font-size='20' font-weight='700' fill='${C}'>${ts[0]}</text><text x='50' y='82' font-size='20' font-weight='700' fill='${C}'>${ts[1]}</text>${b}</svg>`}
+function stfBox(l){return l.st?`<h3 class='text-lg mt-5 mb-1'>Partitura</h3><p class='text-sm' style='color:var(--mut)'>Na guitarra, a nota soa uma oitava abaixo da escrita.</p>`+l.st.map((s,i)=>`<div class='mt-3'><div class='flex items-center justify-between mb-1'><span class='text-sm' style='color:var(--mut)'>${s.c}</span><button class='btn' onclick='playSt(${i})'>Ouvir (BPM do metrônomo)</button></div><div class='overflow-x-auto pn p-2'>${stf(s)}</div></div>`).join(''):''}
+function playSt(i){const s=LS.find(l=>l.id==S.cur).st[i],c=ac(),b=60/M.bpm;let t=c.currentTime+.1;s.bars.forEach(r=>r.forEach(k=>{const n=pn(k);if(!n.r)tone(n.mi-12,t,Math.max(.3,n.d*b),.3);t+=n.d*b}))}
+
+function vEmbed(v){const u=v.urlOrQuery||'';
+ if(!u)return `<span class='text-sm' style='color:var(--mut)'>${v.note||''}</span>`;
+ if(v.kind==='busca')return `<a target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query=${encodeURIComponent(u)}'>Buscar no YouTube: ${u}</a>`;
+ if(/[.](mp4|webm)([?]|$)/i.test(u))return `<video controls preload='none' class='w-full rounded' src='${u}'></video>`;
+ const m=/(?:youtu[.]be[/]|v=|embed[/])([A-Za-z0-9_-]{11})/.exec(u)||/^([A-Za-z0-9_-]{11})$/.exec(u);
+ if(m)return `<div style='aspect-ratio:16/9'><iframe class='w-full h-full rounded' src='https://www.youtube-nocookie.com/embed/${m[1]}' title='${v.title}' loading='lazy' allowfullscreen></iframe></div>`;
+ return `<a target='_blank' rel='noopener' href='${u}'>${u}</a>`}
+function renderVideos(){const l=LS.find(x=>x.id==S.cur),K={ia:'Vídeo gerado por IA',aula:'Aula gravada',busca:'Curadoria (busca)'},
+ V=(l.videos||[]).concat(l.q.map(q=>({title:q,kind:'busca',urlOrQuery:q,note:''})));
+ $('#lesson').innerHTML=`<div class='pn p-5'><h2 class='text-3xl mb-3'>${l.t}</h2><div class='flex gap-2 mb-4'><button class='btn' onclick="tab('t')">Teoria</button><button class='btn' onclick="tab('p')">Prática</button><button class='btn on' onclick="tab('v')">Vídeos</button></div><div class='space-y-3'>${V.map(v=>`<div class='pn p-3'><div class='text-sm' style='color:var(--mut)'>${K[v.kind]||v.kind}</div><div class='mb-2'>${v.title}</div>${vEmbed(v)}${v.note&&v.urlOrQuery?`<p class='text-sm mt-1' style='color:var(--mut)'>${v.note}</p>`:''}</div>`).join('')}</div><div class='mt-6'><button class='btn ${S.done[l.id]?'on':''}' onclick="chk('${l.id}')">${S.done[l.id]?'Aula concluída':'Marcar como concluída'}</button></div></div>`}
 
 /* ---------- estado ---------- */
 const D0={done:{},bpm:{},cur:'l1',tab:'t',lab:'i',view:'l',q:null,log:{d:'',n:0},ref:440};
@@ -134,7 +221,8 @@ let S=load();
 function load(){try{return Object.assign({},D0,JSON.parse(localStorage.getItem('gtr1')||'{}'))}catch(e){return Object.assign({},D0)}}
 function save(){try{localStorage.setItem('gtr1',JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
-const ORD=MODS.flatMap((_,mi)=>LS.filter(l=>l.m===mi));
+const MORD=[0,4,1,2,3]; /* ordem de exibição e desbloqueio dos módulos (índices de MODS) */
+const ORD=MORD.flatMap(mi=>LS.filter(l=>l.m===mi));
 const unlocked=id=>{const i=ORD.findIndex(l=>l.id===id);return i<=0||!!S.done[ORD[i-1].id]};
 
 /* ---------- áudio ---------- */
@@ -147,7 +235,7 @@ function click(t,acc){const c=ac(),o=c.createOscillator(),g=c.createGain();o.fre
 g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}
 
 /* ---------- fretboard ---------- */
-function fb(r,iv){const R=NOTES.indexOf(r),W=46,X0=40;
+function fb(r,iv,w){const R=NOTES.indexOf(r),W=46,X0=40;
 let s='<svg viewBox="0 0 740 195" class="w-full" style="min-width:640px" role="img" aria-label="Braço da guitarra"><rect x="40" y="10" width="690" height="160" fill="#241c15" rx="4"/>';
 for(let f=1;f<=15;f++)s+=`<line x1="${X0+f*W}" y1="10" x2="${X0+f*W}" y2="170" stroke="#4a3f33" stroke-width="${f==0?4:1.5}"/>`;
 s+=`<line x1="${X0}" y1="10" x2="${X0}" y2="170" stroke="#d9cdb8" stroke-width="5"/>`;
@@ -158,7 +246,7 @@ for(let f=1;f<=15;f++)s+=`<text x="${X0+(f-.5)*W}" y="188" fill="#9a8f80" font-s
 for(let k=0;k<6;k++)for(let f=0;f<=15;f++){
  const m=OPEN[k]+f,pc=((m-R)%12+12)%12,cx=f?X0+(f-.5)*W:20,cy=20+k*28;
  s+=`<rect data-m="${m}" x="${cx-W/2+2}" y="${cy-13}" width="${W-4}" height="26" fill="transparent" style="cursor:pointer"/>`;
- if(iv.includes(pc)){const col=pc==0?'#f0b43c':(pc==3||pc==4)?'#5fbf8a':pc==7?'#5fb3e6':(pc==10||pc==11)?'#e87fa3':'#8d8271';
+ if(iv.includes(pc)&&(!w||f>=w[0]&&f<=w[1])){const col=pc==0?'#f0b43c':(pc==3||pc==4)?'#5fbf8a':pc==7?'#5fb3e6':(pc==10||pc==11)?'#e87fa3':'#8d8271';
   const lab=S.lab=='i'?IV[pc]:NOTES[(R+pc)%12];
   s+=`<circle data-m="${m}" cx="${cx}" cy="${cy}" r="11" fill="${col}" style="cursor:pointer"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#14110f" pointer-events="none">${lab}</text>`}}
 return s+'</svg>'}
@@ -166,16 +254,16 @@ return s+'</svg>'}
 /* ---------- renderização ---------- */
 function render(){renderNav();S.view==='q'?renderTreino():renderLesson();
  const n=Object.keys(S.done).filter(k=>S.done[k]).length;$('#prog').textContent=n+' de '+LS.length+' aulas concluídas';save()}
-function renderNav(){let h='';MODS.forEach((m,mi)=>{h+=`<h3 class="text-sm mt-3 mb-1" style="color:var(--mut)">${m}</h3>`;
+function renderNav(){let h='';MORD.forEach(mi=>{const m=MODS[mi];h+=`<h3 class="text-sm mt-3 mb-1" style="color:var(--mut)">${m}</h3>`;
  LS.forEach((l,i)=>{if(l.m!==mi)return;h+=`<div class="lk ${S.cur==l.id&&S.view=='l'?'cur':''}" onclick="go('${l.id}','t')"><input type="checkbox" aria-label="Concluir aula" ${S.done[l.id]?'checked':''} onclick="event.stopPropagation();chk('${l.id}')"><span class="flex-1">${l.t}</span>${unlocked(l.id)?'':'<span title="Bloqueada" style="color:var(--mut)">🔒</span>'}</div>`})});
  $('#nav').innerHTML=h}
-function renderLesson(){const l=LS.find(x=>x.id==S.cur),th=S.tab=='t';
- let h=`<div class="pn p-5"><h2 class="text-3xl mb-3">${l.t}</h2><div class="flex gap-2 mb-4"><button class="btn ${th?'on':''}" onclick="tab('t')">Teoria</button><button class="btn ${th?'':'on'}" onclick="tab('p')">Prática</button></div>`;
+function renderLesson(){if(S.tab==='v')return renderVideos();const l=LS.find(x=>x.id==S.cur),th=S.tab=='t';
+ let h=`<div class="pn p-5"><h2 class="text-3xl mb-3">${l.t}</h2><div class="flex gap-2 mb-4"><button class="btn ${th?'on':''}" onclick="tab('t')">Teoria</button><button class="btn ${S.tab=='p'?'on':''}" onclick="tab('p')">Prática</button><button class="btn" onclick="tab('v')">Vídeos</button></div>`;
  if(th){h+=l.th.map(p=>`<p class="mb-3 leading-relaxed max-w-prose">${p}</p>`).join('');
-  h+=`<div class="flex items-center justify-between my-3"><h3 class="text-lg">Braço interativo</h3><button class="btn" onclick="lab()">Mostrar ${S.lab=='i'?'notas':'intervalos'}</button></div><div class="overflow-x-auto pn p-2">${fb(l.fb[0],l.fb[1])}</div>
+  h+=`<div class="flex items-center justify-between my-3"><h3 class="text-lg">Braço interativo</h3><button class="btn" onclick="lab()">Mostrar ${S.lab=='i'?'notas':'intervalos'}</button></div>${shapeBar(l)}<div class="overflow-x-auto pn p-2">${fbL(l)}</div>${shapeTab(l)}${stfBox(l)}
   <p class="text-sm mt-2" style="color:var(--mut)">Tônica em dourado, terças em verde, quinta em azul, sétimas em rosa.</p>
   <h3 class="text-lg mt-5 mb-1">Aprofunde</h3><ul class="list-disc pl-5">${l.q.map(q=>`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">${q}</a></li>`).join('')}</ul>`}
- else{h+=`<h3 class="text-lg mb-2">Tablatura</h3><pre>${l.tab}</pre><div class="pn p-3 mt-2 text-sm"><b>Legenda da tablatura</b><div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 mt-1" style="color:var(--mut)"><span><code>h</code> hammer-on</span><span><code>p</code> pull-off</span><span><code>b</code> bend</span><span><code>r</code> retorno do bend</span><span><code>~</code> vibrato</span><span><code>D</code> e <code>U</code> palhetada para baixo e para cima</span></div></div><h3 class="text-lg mt-5 mb-1">Dicas de postura e digitação</h3><ul class="list-disc pl-5">${l.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+ else{h+=`${stfBox(l)}<h3 class="text-lg mt-5 mb-2">Tablatura</h3><pre>${l.tab}</pre><div class="pn p-3 mt-2 text-sm"><b>Legenda da tablatura</b><div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 mt-1" style="color:var(--mut)"><span><code>h</code> hammer-on</span><span><code>p</code> pull-off</span><span><code>b</code> bend</span><span><code>r</code> retorno do bend</span><span><code>~</code> vibrato</span><span><code>D</code> e <code>U</code> palhetada para baixo e para cima</span></div></div><h3 class="text-lg mt-5 mb-1">Dicas de postura e digitação</h3><ul class="list-disc pl-5">${l.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
   <h3 class="text-lg mt-5 mb-2">Exercícios e metas de BPM</h3><div class="space-y-2">${l.ex.map(e=>{const v=S.bpm[e.id]||'';return `<div class="pn p-3 flex flex-wrap items-center gap-3"><span class="flex-1 min-w-[180px]">${e.n}</span><span style="color:var(--mut)" class="text-sm">Meta: ${e.bpm} BPM</span><label class="text-sm">Sua velocidade limpa <input type="number" min="20" max="300" value="${v}" onchange="setB('${e.id}',this.value)"></label><span>${v>=e.bpm?'✅':''}</span><button class="btn" onclick="setM(${e.bpm})">Metrônomo na meta</button></div>`}).join('')}</div>`}
  h+=`<div class="mt-6"><button class="btn ${S.done[l.id]?'on':''}" onclick="chk('${l.id}')">${S.done[l.id]?'Aula concluída':'Marcar como concluída'}</button></div></div>`;
  $('#lesson').innerHTML=h}
