@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oficina de Guitarra</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Figtree:wght@400;500;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--bg:#14110f;--panel:#1d1915;--line:#352e27;--tx:#ece4d8;--mut:#9a8f80;--brass:#d4a64a;--rose:#c0563f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font-family:Figtree,system-ui,sans-serif;margin:0}
+h1,h2,h3{font-family:Fraunces,Georgia,serif}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:1.35;overflow-x:auto;background:#0e0c0a;border:1px solid var(--line);border-radius:8px;padding:12px;color:#e9dcc0}
+.btn{border:1px solid var(--line);border-radius:7px;padding:5px 11px;background:#26201a;color:var(--tx);cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--brass)}.btn.on{background:var(--brass);color:#14110f;border-color:var(--brass)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#3a322a;margin:0 3px}.dot.on{background:var(--brass)}
+input[type=number],input[type=range]{accent-color:var(--brass)}
+input[type=number]{background:#0e0c0a;border:1px solid var(--line);border-radius:6px;color:var(--tx);padding:3px 6px;width:64px}
+a{color:var(--brass)}
+.lk{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:6px 8px;border-radius:7px;font-size:14px;cursor:pointer}
+.lk:hover{background:#26201a}.lk.cur{background:#2c241b;outline:1px solid var(--brass)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="px-4 py-3 flex items-center justify-between border-b" style="border-color:var(--line)">
+  <h1 class="text-2xl font-bold">Oficina de Guitarra</h1>
+  <div class="flex items-center gap-3 text-sm" style="color:var(--mut)"><span id="prog"></span><button class="btn on" onclick="treino()">Treino rápido do dia</button></div>
+</header>
+<div class="grid gap-4 p-4 lg:grid-cols-[240px_minmax(0,1fr)_290px]">
+  <nav id="nav" class="pn p-3 h-fit"></nav>
+  <main id="lesson" class="min-w-0"></main>
+  <aside id="tools" class="space-y-4 h-fit lg:sticky lg:top-4"></aside>
+</div>
+<script>
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const OPEN=[64,59,55,50,45,40];
+const IV=['T','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
+const MODS=['Fundamentos','Escalas e Improvisação','Harmonia Funcional','Técnicas Avançadas'];
+const MAJ=[0,2,4,5,7,9,11],PM=[0,3,5,7,10];
+const LS=[
+{id:'l1',m:0,t:'Notas no braço e afinação',
+ th:['A afinação padrão, da corda mais grossa à mais fina, é E A D G B E. Cada casa sobe um semitom.','Entre E–F e B–C não existe sustenido: são semitons naturais. Decorar as notas da 6ª e da 5ª corda já abre o braço inteiro.','O diagrama mostra as notas naturais (escala de Dó maior). Clique em qualquer casa para ouvir.'],
+ fb:['C',MAJ],q:['notas no braço da guitarra método','afinação padrão guitarra E A D G B E'],
+ tab:`e|----------------------|\nB|----------------------|\nG|----------------------|\nD|----------------------|\nA|----------------------|\nE|-0-1-2-3-4-5-6-7-8-9--|`,
+ tips:['Um dedo por casa (1-2-3-4), sem tirar o polegar do meio do braço.','Fale o nome de cada nota em voz alta enquanto toca.'],
+ ex:[{id:'e1',n:'Cromática na 6ª corda (casas 1 a 9)',bpm:60},{id:'e2',n:'Nomear naturais na 5ª corda',bpm:50}]},
+{id:'l2',m:0,t:'Intervalos e tríades',
+ th:['Intervalo é a distância entre duas notas. Uma tríade maior junta Tônica, 3ª maior e 5ª justa (0, 4 e 7 semitons).','Os rótulos T, 3 e 5 no diagrama mostram onde cada função aparece em todo o braço.','Se você baixa a 3ª em um semitom (b3), a tríade vira menor.'],
+ fb:['C',[0,4,7]],q:['intervalos musicais guitarra','formação de tríades maiores e menores'],
+ tab:`e|-------0-------|\nB|-----1---1-----|\nG|---0-------0---|\nD|-2-----------2-|\nA|3-------------3|\nE|---------------|`,
+ tips:['Deixe os dedos do acorde de Dó firmes e toque nota por nota.','Cante o intervalo antes de tocar (T, 3, 5).'],
+ ex:[{id:'e3',n:'Arpejo de C em colcheias',bpm:70},{id:'e4',n:'Arpejo de Am (troque a 3ª por b3)',bpm:70}]},
+{id:'l3',m:1,t:'Pentatônica menor (posição 1)',
+ th:['A pentatônica menor tem 5 notas: T, b3, 4, 5 e b7. É a base do rock e do blues.','A posição 1 começa na casa 5 para Lá. O diagrama mostra a escala toda, e a posição 1 é a região das casas 5 a 8.','Use a nota Lá (T) como ponto de repouso nos solos.'],
+ fb:['A',PM],q:['pentatônica menor posição 1 guitarra','improvisação blues pentatônica'],
+ tab:`e|--------------------5-8-|\nB|----------------5-8-----|\nG|------------5-7---------|\nD|--------5-7-------------|\nA|----5-7-----------------|\nE|5-8---------------------|`,
+ tips:['Indicador na casa 5 e anelar ou mindinho na 8.','Palhetada alternada sempre, mesmo devagar.'],
+ ex:[{id:'e5',n:'Pentatônica subindo e descendo',bpm:80},{id:'e6',n:'Pentatônica em colcheias com metrônomo',bpm:90}]},
+{id:'l4',m:1,t:'Escala maior e CAGED',
+ th:['A escala maior segue a fórmula T-T-st-T-T-T-st: 0, 2, 4, 5, 7, 9, 11 semitons.','O sistema CAGED enxerga o braço como 5 formas de acorde (C, A, G, E, D) que se encaixam, repetindo a mesma escala em cinco regiões.','Veja Sol maior no diagrama: as notas se repetem em padrões ao longo do braço.'],
+ fb:['G',MAJ],q:['sistema CAGED guitarra explicação','escala maior formas CAGED'],
+ tab:`e|----------------|\nB|----------------|\nG|----------------|\nD|----------2-4-5-|\nA|----2-3-5-------|\nE|3-5-------------|`,
+ tips:['Pense na forma do acorde de C dentro da escala.','Toque devagar e fale o grau de cada nota.'],
+ ex:[{id:'e7',n:'Dó maior em posição aberta',bpm:70},{id:'e8',n:'Sol maior na forma de E',bpm:75}]},
+{id:'l5',m:2,t:'Campo harmônico de Dó maior',
+ th:['O campo harmônico forma um acorde em cada grau da escala: C, Dm, Em, F, G, Am e Bdim.','Os graus I, IV e V (C, F, G) são funções de repouso, tensão leve e tensão forte.','A progressão I–V–vi–IV (C G Am F) está em milhares de músicas.'],
+ fb:['C',MAJ],q:['campo harmônico maior guitarra','progressão I V vi IV'],
+ tab:`  C   G   Am  F\ne|-0---3---0---1-|\nB|-1---0---1---1-|\nG|-0---0---2---2-|\nD|-2---0---2---3-|\nA|-3---2---0---3-|\nE|-----3---------|`,
+ tips:['Troque de acorde antes da batida 1 do compasso seguinte.','Mantenha o dedo-guia ao trocar G para Am.'],
+ ex:[{id:'e9',n:'Progressão C G Am F em 4/4',bpm:70},{id:'e10',n:'Mesma progressão com arpejo',bpm:60}]},
+{id:'l6',m:2,t:'Acordes com sétima e arpejos',
+ th:['Acrescentar a 7ª a uma tríade cria acordes de quatro notas. Cmaj7 usa T, 3, 5 e 7.','A 7ª maior (11 semitons) soa suave. A 7ª menor (b7) cria o dominante, com tensão.','Arpejar mostra cada função separada, o que ajuda a ouvir cor e peso de cada acorde.'],
+ fb:['C',[0,4,7,11]],q:['acordes maj7 m7 7 guitarra','arpejos de acordes de sétima'],
+ tab:`e|-------0-------|\nB|-----0---0-----|\nG|---0-------0---|\nD|-2-----------2-|\nA|3-------------3|\nE|---------------|`,
+ tips:['Toque a 7ª maior com ênfase para treinar o ouvido.','Compare com C7 trocando o B por Bb.'],
+ ex:[{id:'e11',n:'Arpejo Cmaj7',bpm:70},{id:'e12',n:'Cmaj7 → Am7 → Dm7 → G7',bpm:60}]},
+{id:'l7',m:3,t:'Palhetada alternada',
+ th:['Na palhetada alternada, você toca para baixo, para cima, para baixo, para cima, sem nunca parar o movimento do pulso.','Mesmo quando você pula uma corda, a mão continua no ritmo. Isso mantém a velocidade e a precisão.','O diagrama destaca quatro semitons seguidos a partir do Lá. Na tablatura, você toca as casas 5-6-7-8 da corda E e depois as casas 5-6-7-8 da corda A, com os dedos 1-2-3-4.'],
+ fb:['A',[0,1,2,3]],q:['palhetada alternada exercício','spider exercise guitarra'],
+ tab:`  D U D U D U D U\ne|----------------|\nB|----------------|\nG|----------------|\nD|----------------|\nA|--------5-6-7-8-|\nE|5-6-7-8---------|`,
+ tips:['Gire o pulso, sem usar o braço todo.','Comece em 60 BPM e só suba 5 BPM quando estiver limpo.'],
+ ex:[{id:'e13',n:'Cromática 1-2-3-4 alternada',bpm:100},{id:'e14',n:'Cordas alternadas (E e A)',bpm:90}]},
+{id:'l8',m:3,t:'Legato (hammer-on e pull-off)',
+ th:['No hammer-on (h), o dedo bate na corda e faz a nota soar sem palhetar. No pull-off (p), o dedo puxa a corda ao sair.','O legato dá fluidez, e o segredo é força igual nas duas mãos.','Aqui usamos a pentatônica de Mi menor para praticar.'],
+ fb:['E',PM],q:['hammer-on pull-off exercício','legato guitarra técnica'],
+ tab:`e|5h8p5---5h8p5---|\nB|----------------|\nG|----------------|\nD|----------------|\nA|----------------|\nE|----------------|`,
+ tips:['Bata com a ponta do dedo, perto do traste.','No pull-off, puxe a corda levemente para baixo.'],
+ ex:[{id:'e15',n:'Trinado 5h8p5',bpm:80},{id:'e16',n:'Pentatônica em legato',bpm:100}]},
+{id:'l9',m:1,t:'Sistema CAGED aplicado',
+ th:['O sistema CAGED parte de uma ideia simples: o mesmo acorde maior pode ser tocado em cinco formatos, derivados dos acordes abertos de C, A, G, E e D. Em Dó maior eles aparecem nesta ordem, subindo pelo braço: forma de C, forma de A (casa 3), forma de G (casa 5), forma de E (casa 8) e forma de D (casa 10).','As formas se encaixam como peças de quebra-cabeça: o fim de uma é o começo da próxima, e depois de D o ciclo recomeça uma oitava acima. Para os acordes menores, o raciocínio é o mesmo, baixando a 3ª em um semitom (T, b3, 5).','O diagrama mostra todas as notas da tríade de Dó (T, 3 e 5) em todo o braço. Procure as cinco formas dentro dele e toque cada nota para ouvir como o mesmo acorde muda de timbre conforme a região.'],
+ fb:['C',[0,4,7]],q:['sistema CAGED guitarra aula completa','formas de acorde CAGED maior e menor'],
+ tab:`   C   A   G   E   D\ne|-0---3---8---8---12--|\nB|-1---5---5---8---13--|\nG|-0---5---5---9---12--|\nD|-2---5---5---10--10--|\nA|-3---3---7---10------|\nE|---------8---8-------|`,
+ tips:['Antes de tocar cada forma, localize a tônica (C) na corda mais grave do acorde e depois ache as outras notas ao redor dela.','Nas formas com pestana (A e E), use a lateral do indicador e mantenha o polegar atrás do braço.','Toque nota por nota (arpejo) e depois todas juntas, para conferir se nenhuma corda está abafada.'],
+ ex:[{id:'e17',n:'As cinco formas de C subindo do braço (C, A, G, E, D)',bpm:60},{id:'e18',n:'Mesmo mapa com Am: baixe a 3ª em cada forma',bpm:60}]},
+{id:'l10',m:2,t:'Campo harmônico maior e tríades',
+ th:['Para montar o campo harmônico, escreva a escala maior e empilhe terças sobre cada grau. Em Sol maior (G A B C D E F#), o resultado é G, Am, Bm, C, D, Em e F#dim. Os três primeiros tipos seguem o padrão maior, menor e menor; os graus IV e V voltam a ser maiores, o VI é menor e o VII é diminuto.','Conectar acordes significa trocar de tríade mexendo o mínimo possível. Quando a nota de uma tríade também existe na seguinte, você pode mantê-la como nota comum e só mover as outras. Tocar as tríades nas cordas D, G e B, em inversões, deixa as trocas curtas e próximas.','No diagrama aparece a escala de Sol maior inteira. Use-o para localizar cada grau antes de montar o acorde.'],
+ fb:['G',MAJ],q:['campo harmônico maior tríades guitarra','condução de vozes tríades invertidas guitarra'],
+ tab:`   G   C   D   Em\ne|-----------------|\nB|-0---1---3---0---|\nG|-0---0---2---0---|\nD|-0---2---4---2---|\nA|-----------------|\nE|-----------------|`,
+ tips:['Use os dedos 1, 2 e 3 e mantenha a mão perto do braço, sem saltar de uma forma para outra.','Antes de trocar, olhe para a nota comum (G na corda G) e deixe o dedo pronto para o próximo acorde.','Palhete só as três cordas do acorde. Se ouvir cordas extras, abafe com a mão da palheta.'],
+ ex:[{id:'e19',n:'Progressão G, C, D, Em com tríades nas cordas D-G-B',bpm:70},{id:'e20',n:'Mesma progressão em arpejo, ascendente em cada acorde',bpm:65}]},
+{id:'l11',m:1,t:'Modos gregos na prática',
+ th:['Os modos são escalas que usam as mesmas notas da escala maior, mas começam em outro grau. Isso muda a sonoridade, porque a nota de repouso (a tônica) é outra. O modo Jônio é a própria escala maior (0, 2, 4, 5, 7, 9, 11), com som estável e brilhante.','O Dórico (0, 2, 3, 5, 7, 9, 10) é um modo menor com a 6ª maior, que dá um tom jazzístico e menos triste do que o menor natural. O Mixolídio (0, 2, 4, 5, 7, 9, 10) é um modo maior com a 7ª menor, muito usado no rock e no blues, com som de dominante.','O diagrama mostra Ré Dórico, que usa as mesmas notas de Dó maior. Observe a 6ª maior no rótulo 6: é a nota característica do modo. Para ouvir a diferença, toque sobre um acorde fixo (Dm7 para o Dórico, G7 para o Mixolídio).'],
+ fb:['D',[0,2,3,5,7,9,10]],q:['modos gregos guitarra dórico mixolídio','modos gregos na prática improvisação'],
+ tab:`  G Jônio            G Mixolídio\ne|----------------|----------------|\nB|----------------|----------------|\nG|----------------|----------------|\nD|----------2-4-5-|----------2-3-5-|\nA|----2-3-5-------|----2-3-5-------|\nE|3-5-------------|3-5-------------|`,
+ tips:['Escolha um acorde de apoio, deixe soando (loop ou metrônomo) e toque o modo sobre ele para sentir a cor.','Nos dois exercícios, a diferença está em uma única nota: F# no Jônio e F natural no Mixolídio. Toque-a com ênfase.','Mantenha o polegar atrás do braço e use um dedo por casa dentro de cada corda.'],
+ ex:[{id:'e21',n:'Jônio e Mixolídio de G, subindo e descendo',bpm:70},{id:'e22',n:'Dórico de D sobre Dm7: finalize na 6ª e depois na tônica',bpm:60}]},
+{id:'l12',m:3,t:'Técnicas de palhetada: alternada e economia',
+ th:['Na palhetada alternada, a mão da palheta se move como um pêndulo: para baixo (D) nos tempos e para cima (U) nos contratempos, sem nunca parar o movimento, mesmo quando você muda de corda. Isso mantém o ritmo estável e é a base da velocidade.','Na economia de palhetada (economy picking), você aproveita o sentido do movimento: se a última nota de uma corda foi para baixo e a próxima está em uma corda mais aguda ou grave seguindo esse caminho, a palheta continua no mesmo sentido e atravessa a corda. Assim você faz menos movimentos e ganha fluidez nas passagens de 3 notas por corda.','O diagrama mostra a pentatônica menor de Lá. Escolha duas cordas vizinhas (D e G, por exemplo) e treine a sincronia: a nota da mão esquerda precisa estar pronta antes de a palheta tocar a corda.'],
+ fb:['A',PM],q:['palhetada alternada e economy picking guitarra','exercícios de sincronia mão esquerda e direita guitarra'],
+ tab:`  D U D U D U D U  D U D D U D D U\ne|----------------|----------------|\nB|----------------|----------------|\nG|----5-7-----5-7-|----------------|\nD|5-7-----5-7-----|------------5-7-|\nA|----------------|------5-7-8-----|\nE|----------------|5-7-8-----------|`,
+ tips:['Gire o pulso, sem mover o braço todo. A palheta deve afundar só um pouco além da corda.','Segure a palheta com firmeza moderada: o polegar e o indicador devem conseguir a palheta sem tensão no antebraço.','Na economia de palhetada, treine primeiro bem devagar e só aumente o BPM quando todas as notas soarem com o mesmo volume.'],
+ ex:[{id:'e23',n:'Alternada entre as cordas D e G (compasso 1 da tablatura)',bpm:80},{id:'e24',n:'Economia de palhetada em 3 notas por corda (compasso 2)',bpm:70}]},
+{id:'l13',m:3,t:'Ligados: hammer-on, pull-off e trinados',
+ th:['Ligados criam notas sem palhetar de novo. No hammer-on (h), o dedo bate na casa com força suficiente para fazer a corda soar. No pull-off (p), o dedo puxa a corda levemente para baixo ao sair, e a nota anterior soa sem nova palhetada.','O trinado alterna duas notas rapidamente com h e p em sequência. Ele treina a força e a independência dos dedos da mão esquerda e é a melhor forma de ganhar resistência.','O diagrama mostra a blues de Lá, a pentatônica menor com a b5 (nota de passagem). Use-a para criar frases ligadas com mais cor.'],
+ fb:['A',[0,3,5,6,7,10]],q:['hammer-on pull-off trinado guitarra exercício','resistência da mão esquerda guitarra'],
+ tab:`e|5h8p5---5h8p5---|----------------|\nB|----------------|5h8p5h8p5h8p5h8-|\nG|----------------|----------------|\nD|----------------|----------------|\nA|----------------|----------------|\nE|----------------|----------------|`,
+ tips:['Bata com a ponta do dedo, perto do traste, e use a força do dedo, não do braço.','No pull-off, puxe a corda um pouco para baixo antes de soltar, para a nota soar com volume.','Mantenha os dedos próximos ao braço entre as notas e relaxe a mão ao fim de cada série para evitar tensão.'],
+ ex:[{id:'e25',n:'Hammer-on e pull-off 5h8p5 na 1ª corda (compasso 1)',bpm:80},{id:'e26',n:'Trinado 5h8p5h8 na 2ª corda para resistência (compasso 2)',bpm:90}]},
+{id:'l14',m:3,t:'Bend e vibrato',
+ th:['O bend sobe a afinação de uma nota ao empurrar a corda. Um bend de meio tom (b) sobe 1 casa em altura, como de C para C# em Lá menor, e um bend de um tom sobe 2 casas, como de D para E. A nota-alvo sempre é a nota da casa que você quer alcançar com o som.','O vibrato (~) é uma oscilação suave de afinação que dá vida e expressão à nota. Pode ser feito girando o pulso (estilo rock) ou movendo o dedo para cima e para baixo (estilo blues).','No diagrama aparece a blues de Lá com a 3ª maior, que é a nota-alvo do bend de meio tom a partir da b3. Ouça a diferença e treine sempre cantando a nota alvo.'],
+ fb:['A',[0,3,4,5,7,10]],q:['bend guitarra meio tom um tom afinação','vibrato guitarra técnica rock blues'],
+ tab:`e|----------------|----------------|\nB|----------------|----------------|\nG|5b6---5b6r5-----|7b9~~~~--7b9r7--|\nD|----------------|----------------|\nA|----------------|----------------|\nE|----------------|----------------|`,
+ tips:['Apoie 2 ou 3 dedos na mesma corda, assim eles dão força ao bend e evitam que a corda escape.','Use o pulso para empurrar a corda, e não só o dedo. Confira a afinação do bend com a nota da casa alvo (casa 6 para o meio tom, casa 9 para o um tom).','No vibrato, mantenha o movimento regular e comece devagar. Só aumente a velocidade quando a afinação ficar estável.'],
+ ex:[{id:'e27',n:'Bend de meio tom 5b6 e retorno, na 3ª corda (compasso 1)',bpm:60},{id:'e28',n:'Bend de um tom 7b9 com vibrato e retorno (compasso 2)',bpm:70}]}
+];
+
+/* ---------- estado ---------- */
+const D0={done:{},bpm:{},cur:'l1',tab:'t',lab:'i',view:'l',q:null,log:{d:'',n:0},ref:440};
+let S=load();
+function load(){try{return Object.assign({},D0,JSON.parse(localStorage.getItem('gtr1')||'{}'))}catch(e){return Object.assign({},D0)}}
+function save(){try{localStorage.setItem('gtr1',JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const ORD=MODS.flatMap((_,mi)=>LS.filter(l=>l.m===mi));
+const unlocked=id=>{const i=ORD.findIndex(l=>l.id===id);return i<=0||!!S.done[ORD[i-1].id]};
+
+/* ---------- áudio ---------- */
+let AC;const ac=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+function tone(m,t,d=1.4,v=.3){const c=ac(),o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=440*2**((m-69)/12);
+t=t||c.currentTime;o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
+o.connect(g);o2.connect(g);g.connect(c.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+function click(t,acc){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;
+g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}
+
+/* ---------- fretboard ---------- */
+function fb(r,iv){const R=NOTES.indexOf(r),W=46,X0=40;
+let s='<svg viewBox="0 0 740 195" class="w-full" style="min-width:640px" role="img" aria-label="Braço da guitarra"><rect x="40" y="10" width="690" height="160" fill="#241c15" rx="4"/>';
+for(let f=1;f<=15;f++)s+=`<line x1="${X0+f*W}" y1="10" x2="${X0+f*W}" y2="170" stroke="#4a3f33" stroke-width="${f==0?4:1.5}"/>`;
+s+=`<line x1="${X0}" y1="10" x2="${X0}" y2="170" stroke="#d9cdb8" stroke-width="5"/>`;
+[3,5,7,9,15].forEach(f=>s+=`<circle cx="${X0+(f-.5)*W}" cy="90" r="5" fill="#3a2f25"/>`);
+s+=`<circle cx="${X0+11.5*W}" cy="62" r="5" fill="#3a2f25"/><circle cx="${X0+11.5*W}" cy="118" r="5" fill="#3a2f25"/>`;
+for(let k=0;k<6;k++)s+=`<line x1="${X0}" y1="${20+k*28}" x2="730" y2="${20+k*28}" stroke="#bfb29b" stroke-width="${1+k*.45}"/>`;
+for(let f=1;f<=15;f++)s+=`<text x="${X0+(f-.5)*W}" y="188" fill="#9a8f80" font-size="10" text-anchor="middle">${f}</text>`;
+for(let k=0;k<6;k++)for(let f=0;f<=15;f++){
+ const m=OPEN[k]+f,pc=((m-R)%12+12)%12,cx=f?X0+(f-.5)*W:20,cy=20+k*28;
+ s+=`<rect data-m="${m}" x="${cx-W/2+2}" y="${cy-13}" width="${W-4}" height="26" fill="transparent" style="cursor:pointer"/>`;
+ if(iv.includes(pc)){const col=pc==0?'#f0b43c':(pc==3||pc==4)?'#5fbf8a':pc==7?'#5fb3e6':(pc==10||pc==11)?'#e87fa3':'#8d8271';
+  const lab=S.lab=='i'?IV[pc]:NOTES[(R+pc)%12];
+  s+=`<circle data-m="${m}" cx="${cx}" cy="${cy}" r="11" fill="${col}" style="cursor:pointer"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#14110f" pointer-events="none">${lab}</text>`}}
+return s+'</svg>'}
+
+/* ---------- renderização ---------- */
+function render(){renderNav();S.view==='q'?renderTreino():renderLesson();
+ const n=Object.keys(S.done).filter(k=>S.done[k]).length;$('#prog').textContent=n+' de '+LS.length+' aulas concluídas';save()}
+function renderNav(){let h='';MODS.forEach((m,mi)=>{h+=`<h3 class="text-sm mt-3 mb-1" style="color:var(--mut)">${m}</h3>`;
+ LS.forEach((l,i)=>{if(l.m!==mi)return;h+=`<div class="lk ${S.cur==l.id&&S.view=='l'?'cur':''}" onclick="go('${l.id}','t')"><input type="checkbox" aria-label="Concluir aula" ${S.done[l.id]?'checked':''} onclick="event.stopPropagation();chk('${l.id}')"><span class="flex-1">${l.t}</span>${unlocked(l.id)?'':'<span title="Bloqueada" style="color:var(--mut)">🔒</span>'}</div>`})});
+ $('#nav').innerHTML=h}
+function renderLesson(){const l=LS.find(x=>x.id==S.cur),th=S.tab=='t';
+ let h=`<div class="pn p-5"><h2 class="text-3xl mb-3">${l.t}</h2><div class="flex gap-2 mb-4"><button class="btn ${th?'on':''}" onclick="tab('t')">Teoria</button><button class="btn ${th?'':'on'}" onclick="tab('p')">Prática</button></div>`;
+ if(th){h+=l.th.map(p=>`<p class="mb-3 leading-relaxed max-w-prose">${p}</p>`).join('');
+  h+=`<div class="flex items-center justify-between my-3"><h3 class="text-lg">Braço interativo</h3><button class="btn" onclick="lab()">Mostrar ${S.lab=='i'?'notas':'intervalos'}</button></div><div class="overflow-x-auto pn p-2">${fb(l.fb[0],l.fb[1])}</div>
+  <p class="text-sm mt-2" style="color:var(--mut)">Tônica em dourado, terças em verde, quinta em azul, sétimas em rosa.</p>
+  <h3 class="text-lg mt-5 mb-1">Aprofunde</h3><ul class="list-disc pl-5">${l.q.map(q=>`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">${q}</a></li>`).join('')}</ul>`}
+ else{h+=`<h3 class="text-lg mb-2">Tablatura</h3><pre>${l.tab}</pre><div class="pn p-3 mt-2 text-sm"><b>Legenda da tablatura</b><div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 mt-1" style="color:var(--mut)"><span><code>h</code> hammer-on</span><span><code>p</code> pull-off</span><span><code>b</code> bend</span><span><code>r</code> retorno do bend</span><span><code>~</code> vibrato</span><span><code>D</code> e <code>U</code> palhetada para baixo e para cima</span></div></div><h3 class="text-lg mt-5 mb-1">Dicas de postura e digitação</h3><ul class="list-disc pl-5">${l.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <h3 class="text-lg mt-5 mb-2">Exercícios e metas de BPM</h3><div class="space-y-2">${l.ex.map(e=>{const v=S.bpm[e.id]||'';return `<div class="pn p-3 flex flex-wrap items-center gap-3"><span class="flex-1 min-w-[180px]">${e.n}</span><span style="color:var(--mut)" class="text-sm">Meta: ${e.bpm} BPM</span><label class="text-sm">Sua velocidade limpa <input type="number" min="20" max="300" value="${v}" onchange="setB('${e.id}',this.value)"></label><span>${v>=e.bpm?'✅':''}</span><button class="btn" onclick="setM(${e.bpm})">Metrônomo na meta</button></div>`}).join('')}</div>`}
+ h+=`<div class="mt-6"><button class="btn ${S.done[l.id]?'on':''}" onclick="chk('${l.id}')">${S.done[l.id]?'Aula concluída':'Marcar como concluída'}</button></div></div>`;
+ $('#lesson').innerHTML=h}
+function renderTreino(){const q=S.q,t=LS.find(x=>x.id==q.t);
+ $('#lesson').innerHTML=`<div class="pn p-5"><h2 class="text-3xl mb-1">Treino rápido do dia</h2><p class="mb-4" style="color:var(--mut)">Sorteado entre as aulas já desbloqueadas.</p>
+ <h3 class="text-lg mb-1">1 conceito teórico</h3><div class="pn p-3 mb-4 flex justify-between items-center"><span>${t.t}</span><button class="btn" onclick="go('${t.id}','t')">Estudar</button></div>
+ <h3 class="text-lg mb-1">2 exercícios práticos</h3><div class="space-y-2">${q.ex.map(e=>`<div class="pn p-3 flex flex-wrap justify-between items-center gap-2"><span>${e.n}<br><small style="color:var(--mut)">${e.lt} · meta ${e.bpm} BPM</small></span><button class="btn" onclick="go('${e.l}','p');setM(${e.bpm})">Praticar</button></div>`).join('')}</div>
+ <button class="btn mt-5" onclick="treino()">Sortear outro treino</button></div>`}
+
+/* ---------- ações ---------- */
+function go(id,t){S.cur=id;S.tab=t;S.view='l';render();scrollTo({top:0})}
+function tab(t){S.tab=t;render()}
+function chk(id){S.done[id]=!S.done[id];render()}
+function lab(){S.lab=S.lab=='i'?'n':'i';render()}
+function setB(id,v){S.bpm[id]=+v||'';render()}
+const pick=(a,n)=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+function treino(){const u=LS.filter(x=>unlocked(x.id));
+ S.q={t:pick(u,1)[0].id,ex:pick(u.flatMap(l=>l.ex.map(e=>({...e,l:l.id,lt:l.t}))),2)};S.view='q';render()}
+$('#lesson').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)tone(+m)});
+
+/* ---------- metrônomo ---------- */
+const M={bpm:90,sig:'4/4',on:false,beat:0,next:0,taps:[],id:null};
+const SIG={'4/4':[4,[0]],'3/4':[3,[0]],'6/8':[6,[0,3]]};
+function dots(){$('#dots').innerHTML=Array.from({length:SIG[M.sig][0]},()=>'<i class="dot"></i>').join('')}
+function flash(b){document.querySelectorAll('#dots i').forEach((e,i)=>e.className='dot'+(i==b?' on':''))}
+function tick(){const c=ac();while(M.next<c.currentTime+.12){const [n,a]=SIG[M.sig],b=M.beat%n;click(M.next,a.includes(b));
+ setTimeout(()=>M.on&&flash(b),Math.max(0,(M.next-c.currentTime)*1000));M.next+=60/M.bpm;M.beat++}}
+function toggleM(){if(M.on){clearInterval(M.id);M.on=false;flash(-1)}else{M.on=true;M.beat=0;M.next=ac().currentTime+.05;tick();M.id=setInterval(tick,25)}
+ $('#mgo').textContent=M.on?'Parar':'Iniciar'}
+function setM(v){M.bpm=Math.max(30,Math.min(240,Math.round(v)));$('#bpm').value=M.bpm;$('#bpmn').textContent=M.bpm}
+function sig(s){M.sig=s;M.beat=0;dots();document.querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.s==s))}
+function tap(){const n=performance.now();if(M.taps.length&&n-M.taps[M.taps.length-1]>2000)M.taps=[];M.taps.push(n);M.taps=M.taps.slice(-6);
+ if(M.taps.length>1){const iv=(M.taps[M.taps.length-1]-M.taps[0])/(M.taps.length-1);setM(60000/iv)}}
+
+/* ---------- cronômetro ---------- */
+const T={mode:'Teoria',mins:{Teoria:15,'Técnica':25,Pausa:5},left:900,id:null};
+function showT(){const m=Math.floor(T.left/60),s=T.left%60;$('#tm').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function setT(k){clearInterval(T.id);T.id=null;T.mode=k;T.left=T.mins[k]*60;$('#tgo').textContent='Iniciar';
+ document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.k==k));showT()}
+function toggleT(){if(T.id){clearInterval(T.id);T.id=null;$('#tgo').textContent='Iniciar';return}
+ $('#tgo').textContent='Pausar';T.id=setInterval(()=>{T.left--;showT();if(T.left<=0){clearInterval(T.id);T.id=null;[72,76,79].forEach((m,i)=>tone(m,ac().currentTime+i*.2,.8));
+  if(T.mode!=='Pausa'){const d=new Date().toDateString();if(S.log.d!==d)S.log={d,n:0};S.log.n+=T.mins[T.mode];save();logT()}setT(T.mode)}},1000)}
+function logT(){const d=new Date().toDateString();$('#tlog').textContent='Hoje: '+(S.log.d===d?S.log.n:0)+' min de estudo'}
+
+/* ---------- ferramentas (montadas uma vez) ---------- */
+$('#tools').innerHTML=`
+<section class="pn p-4"><h3 class="text-lg mb-2">Metrônomo</h3>
+ <div class="text-center text-4xl mb-1" style="font-family:Fraunces"><span id="bpmn">90</span> <span class="text-sm" style="color:var(--mut)">BPM</span></div>
+ <input id="bpm" type="range" min="30" max="240" value="90" class="w-full" aria-label="BPM" oninput="setM(this.value)">
+ <div class="flex gap-2 my-3 justify-center">${Object.keys(SIG).map(s=>`<button class="btn sg ${s=='4/4'?'on':''}" data-s="${s}" onclick="sig('${s}')">${s}</button>`).join('')}</div>
+ <div id="dots" class="text-center my-3 h-5"></div>
+ <div class="flex gap-2 justify-center"><button id="mgo" class="btn on" onclick="toggleM()">Iniciar</button><button class="btn" onclick="tap()">Tap tempo</button></div></section>
+<section class="pn p-4"><h3 class="text-lg mb-2">Cronômetro de prática</h3>
+ <div class="flex gap-2 justify-center mb-2">${Object.keys(T.mins).map(k=>`<button class="btn tb ${k=='Teoria'?'on':''}" data-k="${k}" onclick="setT('${k}')">${k} ${T.mins[k]}'</button>`).join('')}</div>
+ <div id="tm" class="text-center text-4xl my-2" style="font-family:Fraunces">15:00</div>
+ <div class="flex gap-2 justify-center"><button id="tgo" class="btn on" onclick="toggleT()">Iniciar</button><button class="btn" onclick="setT(T.mode)">Zerar</button></div>
+ <p id="tlog" class="text-center text-sm mt-2" style="color:var(--mut)"></p></section>`;
+/* ---------- afinador cromático ---------- */
+$('#tools').insertAdjacentHTML('beforeend',`
+<section class="pn p-4"><h3 class="text-lg mb-2">Afinador cromático</h3>
+ <div class="text-center"><div id="tn" class="text-5xl" style="font-family:Fraunces">—</div>
+  <div id="thz" class="text-sm" style="color:var(--mut)">Microfone desligado</div></div>
+ <div class="relative my-4" style="height:34px" role="img" aria-label="Indicador de afinação">
+  <div style="position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line)"></div>
+  <div style="position:absolute;left:50%;top:4px;width:3px;height:26px;margin-left:-1.5px;background:#5fbf8a;border-radius:2px"></div>
+  <div id="tneedle" style="position:absolute;left:50%;top:8px;width:10px;height:18px;margin-left:-5px;border-radius:5px;background:var(--mut);transition:left .08s"></div>
+  <span style="position:absolute;left:0;top:-4px;font-size:18px;color:var(--mut)" title="Baixo (bemol)">♭</span>
+  <span style="position:absolute;right:0;top:-4px;font-size:18px;color:var(--mut)" title="Alto (sustenido)">♯</span>
+ </div>
+ <div id="tct" class="text-center text-sm" style="color:var(--mut);min-height:20px"></div>
+ <div class="flex flex-wrap items-center gap-2 justify-center mt-2">
+  <span class="text-sm" style="color:var(--mut)">A4 =</span>
+  ${[432,440,442].map(v=>`<button class="btn rf" data-v="${v}" onclick="setRef(${v})">${v}</button>`).join('')}
+  <input id="tref" type="number" min="400" max="480" step="0.1" aria-label="Frequência de referência A4 em Hz" onchange="setRef(this.value)"> <span class="text-sm">Hz</span>
+ </div>
+ <div class="flex justify-center mt-3"><button id="tmic" class="btn on" onclick="tuneToggle()">Ligar microfone</button></div>
+ <p id="tmsg" class="text-sm text-center mt-2" style="color:var(--mut)" role="status"></p>
+</section>`);
+
+const TU={on:false,stream:null,src:null,an:null,buf:null,raf:0,last:0,seen:0,m:null};
+
+function setRef(v){v=Math.round(+v*10)/10;if(!(v>=400&&v<=480))v=S.ref||440;S.ref=v;save();refUI()}
+function refUI(){$('#tref').value=S.ref;document.querySelectorAll('.rf').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.ref))}
+function tuneMsg(t){$('#tmsg').textContent=t}
+function tuneUI(){$('#tmic').textContent=TU.on?'Desligar microfone':'Ligar microfone';$('#tmic').classList.toggle('on',!TU.on);
+ $('#thz').textContent=TU.on?'Toque uma corda':'Microfone desligado'}
+
+/* autocorrelação normalizada (NSDF) com filtro de nível e de clareza */
+function pitch(x,sr){
+ const N=x.length;let e=0;for(let i=0;i<N;i++)e+=x[i]*x[i];
+ if(Math.sqrt(e/N)<.012)return null;
+ const maxL=Math.min(N>>1,Math.floor(sr/60)),minL=Math.max(2,Math.floor(sr/1200)),W=N-maxL,r=new Float32Array(maxL+2);
+ for(let l=0;l<=maxL;l++){let a=0,m=0;for(let i=0;i<W;i++){const p=x[i],q=x[i+l];a+=p*q;m+=p*p+q*q}r[l]=m?2*a/m:0}
+ let i=1;while(i<=maxL&&r[i]>0)i++;
+ const pk=[];
+ while(i<=maxL){
+  while(i<=maxL&&r[i]<=0)i++;
+  let bi=0,bv=0;
+  while(i<=maxL&&r[i]>0){if(r[i]>bv){bv=r[i];bi=i}i++}
+  if(bi>=minL&&bi<maxL)pk.push([bi,bv])
+ }
+ if(!pk.length)return null;
+ const top=Math.max(...pk.map(p=>p[1]));
+ if(top<.85)return null;
+ const l=pk.find(p=>p[1]>=.9*top)[0],a=r[l-1],b=r[l],c=r[l+1],d=a-2*b+c;
+ return sr/(l+(d?.5*(a-c)/d:0));
+}
+
+function tuneShow(f){
+ const nm=$('#tn'),hz=$('#thz'),nd=$('#tneedle'),ct=$('#tct');
+ if(!f){TU.m=null;nm.textContent='—';nm.style.color='var(--tx)';ct.textContent='';nd.style.left='50%';nd.style.background='var(--mut)';
+  hz.textContent=TU.on?'Toque uma corda':'Microfone desligado';return}
+ const m=69+12*Math.log2(f/(S.ref||440));
+ TU.m=(TU.m==null||Math.abs(m-TU.m)>.6)?m:TU.m*.6+m*.4;
+ const n=Math.round(TU.m),c=Math.round((TU.m-n)*100),ok=Math.abs(c)<=5;
+ nm.textContent=NOTES[((n%12)+12)%12]+(Math.floor(n/12)-1);
+ nm.style.color=ok?'#5fbf8a':'var(--tx)';
+ hz.textContent=f.toFixed(1)+' Hz';
+ ct.textContent=(c>0?'+':'')+c+' cents';
+ nd.style.left=(50+c*.84)+'%';
+ nd.style.background=ok?'#5fbf8a':'var(--brass)';
+}
+
+function tuneLoop(){
+ if(!TU.on)return;TU.raf=requestAnimationFrame(tuneLoop);
+ const t=performance.now();if(t-TU.last<60)return;TU.last=t;
+ TU.an.getFloatTimeDomainData(TU.buf);
+ const f=pitch(TU.buf,AC.sampleRate);
+ if(f&&f>=60&&f<=1200){TU.seen=t;tuneShow(f)}else if(t-TU.seen>600)tuneShow(null);
+}
+
+async function tuneToggle(){
+ if(TU.on)return tuneOff();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){
+  tuneMsg('Este navegador não permite acesso ao microfone. Tente uma versão atual do Chrome, Edge, Firefox ou Safari.');return}
+ const c=ac();
+ try{
+  TU.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ }catch(e){
+  const n=e&&e.name;
+  tuneMsg(n==='NotAllowedError'||n==='SecurityError'?'Permissão do microfone negada. Libere o acesso nas configurações do site e tente de novo.'
+   :n==='NotFoundError'?'Nenhum microfone encontrado neste dispositivo.':'Não foi possível abrir o microfone.');
+  return}
+ TU.src=c.createMediaStreamSource(TU.stream);
+ TU.an=c.createAnalyser();TU.an.fftSize=4096;TU.buf=new Float32Array(4096);TU.src.connect(TU.an);
+ TU.on=true;TU.last=0;TU.seen=performance.now();tuneMsg('');tuneUI();tuneLoop();
+}
+function tuneOff(){
+ TU.on=false;cancelAnimationFrame(TU.raf);
+ try{TU.src&&TU.src.disconnect()}catch(e){}
+ if(TU.stream)TU.stream.getTracks().forEach(t=>t.stop());
+ TU.stream=TU.src=TU.an=null;tuneShow(null);tuneUI();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TU.on)tuneOff()});
+refUI();
+dots();logT();render();
+</script>
+</body>
+</html>
